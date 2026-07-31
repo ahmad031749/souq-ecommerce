@@ -1,0 +1,60 @@
+{
+  "info": {
+    "name": "E-Commerce API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "Register", "request": { "method": "POST", "url": "{{baseUrl}}/auth/register", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Test User\",\"email\":\"test@shop.com\",\"password\":\"Password123\"}" } } },
+        { "name": "Login (admin)", "event": [{ "listen": "test", "script": { "exec": ["const d = pm.response.json().data;", "pm.collectionVariables.set('accessToken', d.accessToken);", "pm.collectionVariables.set('refreshToken', d.refreshToken);"] } }], "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"admin@shop.com\",\"password\":\"Admin@123\"}" } } },
+        { "name": "Refresh", "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"refreshToken\":\"{{refreshToken}}\"}" } } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"refreshToken\":\"{{refreshToken}}\"}" } } }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        { "name": "List / search", "request": { "method": "GET", "url": "{{baseUrl}}/products?page=1&limit=12&search=" } },
+        { "name": "Detail", "request": { "method": "GET", "url": "{{baseUrl}}/products/1" } },
+        { "name": "Create (admin, multipart)", "request": { "method": "POST", "url": "{{baseUrl}}/products", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "body": { "mode": "formdata", "formdata": [ { "key": "name", "value": "New Product" }, { "key": "price", "value": "29.99" }, { "key": "stock", "value": "10" }, { "key": "description", "value": "Test product" }, { "key": "image", "type": "file", "src": "" } ] } } },
+        { "name": "Update (admin)", "request": { "method": "PUT", "url": "{{baseUrl}}/products/1", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "price", "value": "24.99" }] } } },
+        { "name": "Delete (admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/products/1", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/categories" } },
+        { "name": "Create (admin)", "request": { "method": "POST", "url": "{{baseUrl}}/categories", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "body": { "mode": "formdata", "formdata": [{ "key": "name", "value": "Sports" }, { "key": "image", "type": "file", "src": "" }] } } },
+        { "name": "Delete (admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/categories/1", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Hero",
+      "item": [
+        { "name": "Get hero (public)", "request": { "method": "GET", "url": "{{baseUrl}}/hero" } },
+        { "name": "Update hero (admin)", "request": { "method": "PUT", "url": "{{baseUrl}}/hero", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "body": { "mode": "formdata", "formdata": [ { "key": "title", "value": "Big Summer Sale" }, { "key": "subtitle", "value": "Up to 50% off" }, { "key": "ctaText", "value": "Shop Sale" }, { "key": "ctaLink", "value": "/products" }, { "key": "enabled", "value": "true" }, { "key": "image", "type": "file", "src": "" }, { "key": "model", "type": "file", "src": "" } ] } } }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        { "name": "Create order", "request": { "method": "POST", "url": "{{baseUrl}}/orders", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"currency\":\"USD\",\"items\":[{\"productId\":1,\"quantity\":2}]}" } } },
+        { "name": "My orders", "request": { "method": "GET", "url": "{{baseUrl}}/orders/me", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        { "name": "Ask assistant", "request": { "method": "POST", "url": "{{baseUrl}}/ai/ask", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"question\":\"Recommend me headphones\"}" } } }
+      ]
+    }
+  ]
+}
